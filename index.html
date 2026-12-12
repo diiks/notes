@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MY CLOUD NOTES</title>
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #eeeeee;
+  color: #222;
+  font-family: Arial, sans-serif;
+  padding: 25px 15px;
+}
+
+.container {
+  max-width: 850px;
+  margin: 35px auto;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 25px;
+  flex-wrap: wrap;
+}
+
+h1 {
+  font-size: 23px;
+  letter-spacing: 2px;
+  margin: 0;
+}
+
+.buttons {
+  display: flex;
+  gap: 10px;
+}
+
+button {
+  border: 1px solid #222;
+  background: white;
+  color: #222;
+  padding: 12px 18px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: .2s;
+}
+
+button:hover {
+  background: #222;
+  color: white;
+}
+
+button:active {
+  transform: scale(.96);
+}
+
+#copy { background: #222; color: white; }
+#copy:hover { background: #444; }
+
+textarea {
+  width: 100%;
+  min-height: 65vh;
+  resize: vertical;
+  padding: 25px;
+  border: 1px solid #aaa;
+  background: white;
+  color: #222;
+  font-family: Consolas, monospace;
+  font-size: 15px;
+  line-height: 1.6;
+  outline: none;
+  border-radius: 0;
+}
+
+textarea:focus { border-color: #222; }
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+  color: #777;
+  font-size: 12px;
+  gap: 10px;
+}
+
+@media(max-width: 500px) {
+  header { align-items: flex-start; }
+  .buttons { width: 100%; }
+  button { flex: 1; }
+  textarea { min-height: 70vh; padding: 16px; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>MY CLOUD NOTES</h1>
+    <div class="buttons">
+      <button id="copy">КОПИРОВАТЬ</button>
+      <button id="delete">УДАЛИТЬ</button>
+    </div>
+  </header>
+
+  <textarea id="editor"
+    placeholder="Вставь сюда текст, код, ссылки или заметки..."></textarea>
+
+  <div class="footer">
+    <span id="status">Локальный режим</span>
+    <span id="count">0 символов</span>
+  </div>
+</div>
+
+<script>
+const editor = document.getElementById('editor');
+const statusText = document.getElementById('status');
+const count = document.getElementById('count');
+
+function updateCount() {
+  count.textContent = editor.value.length + ' символов';
+}
+
+editor.value = localStorage.getItem('myCloudNotes') || '';
+updateCount();
+
+editor.addEventListener('input', () => {
+  localStorage.setItem('myCloudNotes', editor.value);
+  updateCount();
+  statusText.textContent = 'Сохранено на этом устройстве';
+});
+
+document.getElementById('copy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(editor.value);
+    statusText.textContent = 'Текст скопирован!';
+  } catch {
+    editor.select();
+    document.execCommand('copy');
+    statusText.textContent = 'Текст скопирован!';
+  }
+});
+
+document.getElementById('delete').addEventListener('click', () => {
+  if (!editor.value) return;
+  if (confirm('Удалить весь текст?')) {
+    editor.value = '';
+    localStorage.removeItem('myCloudNotes');
+    updateCount();
+    statusText.textContent = 'Текст удалён';
+  }
+});
+</script>
+
+</body>
+</html>
