@@ -3,197 +3,375 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#183c32">
 <title>MY CLOUD NOTES</title>
+
 <style>
 *{box-sizing:border-box}
+
+:root{
+ --green:#183c32;
+ --green2:#254d40;
+ --burgundy:#713b4b;
+ --cream:#f3efe7;
+ --white:#fffdf9;
+ --muted:#8c8981;
+}
+
 body{
- margin:0;padding:25px 15px;min-height:100vh;
- background:#eee;color:#222;font-family:Arial,sans-serif
+ margin:0;
+ min-height:100vh;
+ padding:25px 16px;
+ background:var(--cream);
+ color:var(--green);
+ font-family:Arial,sans-serif;
 }
-.container{max-width:900px;margin:35px auto}
-header{
- display:flex;justify-content:space-between;
- align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:25px
+
+.container{
+ max-width:900px;
+ margin:35px auto;
 }
-h1{font-size:23px;letter-spacing:2px;margin:0}
-.buttons{display:flex;gap:10px}
+
+.top{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:15px;
+ margin-bottom:30px;
+ flex-wrap:wrap;
+}
+
+.brand{
+ display:flex;
+ flex-direction:column;
+ gap:6px;
+}
+
+.brand h1{
+ margin:0;
+ font-family:Georgia,serif;
+ font-size:27px;
+ letter-spacing:2px;
+ font-weight:normal;
+}
+
+.brand span{
+ font-size:10px;
+ letter-spacing:3px;
+ color:var(--muted);
+}
+
+.actions{
+ display:flex;
+ gap:10px;
+}
+
 button{
- padding:12px 18px;border:1px solid #222;
- background:#fff;color:#222;font-weight:bold;cursor:pointer
+ border:0;
+ padding:14px 20px;
+ cursor:pointer;
+ font-size:11px;
+ font-weight:bold;
+ letter-spacing:1px;
+ transition:.2s;
 }
-button:active{transform:scale(.97)}
-#copy{background:#222;color:white}
+
+button:active{transform:scale(.95)}
+
+#copy{
+ background:var(--green);
+ color:white;
+}
+
+#copy:hover{background:var(--green2)}
+
+#delete{
+ background:var(--burgundy);
+ color:white;
+}
+
+#delete:hover{background:#572c3a}
+
+.editor-card{
+ background:var(--white);
+ border:1px solid #e4ded2;
+ padding:20px;
+ box-shadow:0 12px 35px #493b2710;
+}
+
+.card-top{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ padding:3px 4px 17px;
+ border-bottom:1px solid #e9e3d9;
+ margin-bottom:15px;
+}
+
+.card-top span{
+ font-size:10px;
+ letter-spacing:2px;
+ color:var(--muted);
+}
+
+.dot{
+ width:7px;
+ height:7px;
+ display:inline-block;
+ border-radius:50%;
+ background:#b9a58b;
+ margin-right:7px;
+}
+
 textarea{
- display:block;width:100%;min-height:65vh;padding:25px;
- border:1px solid #aaa;background:white;color:#222;
- font:15px/1.6 Consolas,monospace;resize:vertical;outline:none
+ display:block;
+ width:100%;
+ min-height:65vh;
+ resize:vertical;
+ border:0;
+ outline:none;
+ background:transparent;
+ color:#343a35;
+ font-family:Consolas,monospace;
+ font-size:15px;
+ line-height:1.75;
+ padding:10px 5px;
 }
-textarea:focus{border-color:#222}
-.footer{
- display:flex;justify-content:space-between;gap:10px;
- margin-top:12px;color:#777;font-size:12px
+
+textarea::placeholder{
+ color:#b5afa4;
 }
-@media(max-width:500px){
- .buttons{width:100%}button{flex:1}
- textarea{min-height:70vh;padding:16px}
+
+.bottom{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:10px;
+ margin-top:17px;
+ flex-wrap:wrap;
+}
+
+#status{
+ font-size:12px;
+ color:var(--muted);
+}
+
+#count{
+ font-size:11px;
+ color:var(--muted);
+}
+
+.signature{
+ margin-top:25px;
+ text-align:center;
+ font-family:Georgia,serif;
+ font-size:12px;
+ color:#a59b8c;
+ letter-spacing:2px;
+}
+
+@media(max-width:550px){
+ body{padding:18px 12px}
+ .container{margin:15px auto}
+ .top{align-items:flex-start}
+ .brand h1{font-size:23px}
+ .actions{width:100%}
+ button{flex:1;padding:14px 8px}
+ .editor-card{padding:14px}
+ textarea{min-height:70vh;font-size:14px}
 }
 </style>
 </head>
+
 <body>
 <div class="container">
- <header>
-  <h1>MY CLOUD NOTES</h1>
-  <div class="buttons">
+
+ <header class="top">
+  <div class="brand">
+   <h1>MY CLOUD NOTES</h1>
+   <span>YOUR PERSONAL SPACE</span>
+  </div>
+
+  <div class="actions">
    <button id="copy">КОПИРОВАТЬ</button>
    <button id="delete">УДАЛИТЬ</button>
   </div>
  </header>
 
- <textarea id="editor" placeholder="Вставь сюда текст, код, ссылки или заметки..."></textarea>
+ <main class="editor-card">
+  <div class="card-top">
+   <span>MY NOTEBOOK</span>
+   <span><i class="dot" id="dot"></i><span id="cloud">CLOUD</span></span>
+  </div>
 
- <div class="footer">
-  <span id="status">Подключаем облако...</span>
-  <span id="count">0 символов</span>
- </div>
+  <textarea id="editor"
+   placeholder="Начни записывать здесь...
+
+Текст, коды, ссылки, идеи —
+всё в одном месте."></textarea>
+
+  <div class="bottom">
+   <span id="status">Подключение...</span>
+   <span id="count">0 символов</span>
+  </div>
+ </main>
+
+ <div class="signature">ONE SPACE. ALL YOUR IDEAS.</div>
 </div>
 
 <script>
-const SUPABASE_URL = 'https://cyfckryuidrqiavdnhqe.supabase.co/rest/v1/';
-const SUPABASE_KEY = 'sb_publishable_MdZIIms_qRR93Juno10PCA_kDUctRjc';
+const SUPABASE_URL = 'ВСТАВЬ_СЮДА_API_URL';
+const SUPABASE_KEY = 'ВСТАВЬ_СЮДА_PUBLISHABLE_KEY';
 
 const editor = document.getElementById('editor');
-const statusText = document.getElementById('status');
+const status = document.getElementById('status');
 const count = document.getElementById('count');
+const dot = document.getElementById('dot');
+const cloud = document.getElementById('cloud');
 
-let lastRemoteContent = '';
-let saveTimer = null;
-let isReady = false;
+let ready = false;
+let lastRemote = '';
+let saveTimer;
+let saving = false;
+let pending = false;
 
-function setStatus(text) {
- statusText.textContent = text;
+function setStatus(message,color='#b9a58b'){
+ status.textContent=message;
+ dot.style.background=color;
 }
 
-function updateCount() {
- count.textContent = editor.value.length + ' символов';
+function updateCount(){
+ count.textContent=editor.value.length+' символов';
 }
 
-async function cloudRequest(method, body) {
- const response = await fetch(
-  SUPABASE_URL + '/rest/v1/my_notes?id=eq.1&select=content,updated_at',
+async function request(method,body){
+ const response=await fetch(
+  SUPABASE_URL+'/rest/v1/my_notes?id=eq.1&select=content',
   {
    method,
-   headers: {
-    'apikey': SUPABASE_KEY,
-    'Authorization': 'Bearer ' + SUPABASE_KEY,
-    'Content-Type': 'application/json',
-    'Prefer': 'return=representation'
+   headers:{
+    apikey:SUPABASE_KEY,
+    Authorization:'Bearer '+SUPABASE_KEY,
+    'Content-Type':'application/json',
+    Prefer:'return=representation'
    },
-   body: body ? JSON.stringify(body) : undefined
+   body:body ? JSON.stringify(body):undefined
   }
  );
 
- if (!response.ok) {
-  throw new Error('Ошибка облака: ' + response.status);
+ if(!response.ok){
+  const details=await response.text();
+  throw new Error(response.status+' '+details);
  }
 
  return response.json();
 }
 
-async function loadNote() {
- try {
-  const rows = await cloudRequest('GET');
-  if (!rows.length) throw new Error('Запись не найдена');
+async function load(){
+ try{
+  const rows=await request('GET');
 
-  lastRemoteContent = rows[0].content || '';
-  editor.value = lastRemoteContent;
+  if(!rows.length) throw new Error('Запись id=1 не найдена');
+
+  lastRemote=rows[0].content||'';
+  editor.value=lastRemote;
   updateCount();
-  isReady = true;
-  setStatus('☁️ Синхронизация включена');
- } catch(error) {
-  setStatus('Ошибка подключения к облаку');
+  ready=true;
+  cloud.textContent='CONNECTED';
+  setStatus('Облако подключено','#56896b');
+ }catch(error){
   console.error(error);
+  cloud.textContent='OFFLINE';
+  setStatus('Ошибка: '+error.message,'#a94b4b');
  }
 }
 
-async function saveNote() {
- if (!isReady) return;
+async function save(){
+ if(!ready) return;
 
- const content = editor.value;
- setStatus('Сохраняем...');
+ if(saving){
+  pending=true;
+  return;
+ }
 
- try {
-  await cloudRequest('PATCH', {
-   content,
-   updated_at: new Date().toISOString()
+ saving=true;
+ const content=editor.value;
+ setStatus('Сохранение...');
+
+ try{
+  const result=await request('PATCH',{
+   content:content,
+   updated_at:new Date().toISOString()
   });
-  lastRemoteContent = content;
-  setStatus('☁️ Сохранено');
- } catch(error) {
-  setStatus('Не удалось сохранить');
+
+  if(!result.length) throw new Error('Запись не обновлена. Проверь id=1');
+
+  lastRemote=content;
+  setStatus('Сохранено в облаке','#56896b');
+ }catch(error){
   console.error(error);
- }
-}
-
-editor.addEventListener('input', () => {
- updateCount();
- if (!isReady) return;
-
- setStatus('Есть несохранённые изменения...');
- clearTimeout(saveTimer);
- saveTimer = setTimeout(saveNote, 700);
-});
-
-async function syncNote() {
- if (!isReady) return;
-
- try {
-  const rows = await cloudRequest('GET');
-  if (!rows.length) return;
-
-  const remoteContent = rows[0].content || '';
-
-  if (remoteContent !== lastRemoteContent) {
-   if (document.activeElement !== editor) {
-    editor.value = remoteContent;
-    lastRemoteContent = remoteContent;
-    updateCount();
-    setStatus('☁️ Получены изменения');
-   } else if (editor.value === lastRemoteContent) {
-    editor.value = remoteContent;
-    lastRemoteContent = remoteContent;
-    updateCount();
-    setStatus('☁️ Получены изменения');
-   }
+  setStatus('Ошибка сохранения: '+error.message,'#a94b4b');
+ }finally{
+  saving=false;
+  if(pending){
+   pending=false;
+   if(editor.value!==lastRemote) save();
   }
- } catch(error) {
-  setStatus('Нет связи с облаком');
-  console.error(error);
  }
 }
 
-document.getElementById('copy').addEventListener('click', async () => {
- try {
+editor.addEventListener('input',()=>{
+ updateCount();
+ if(!ready)return;
+
+ setStatus('Есть изменения...','#b68a4d');
+ clearTimeout(saveTimer);
+ saveTimer=setTimeout(save,700);
+});
+
+async function sync(){
+ if(!ready || saving || document.activeElement===editor)return;
+
+ try{
+  const rows=await request('GET');
+  if(!rows.length)return;
+
+  const remote=rows[0].content||'';
+
+  if(remote!==lastRemote){
+   editor.value=remote;
+   lastRemote=remote;
+   updateCount();
+   setStatus('Получены изменения','#56896b');
+  }
+ }catch(error){
+  console.error(error);
+  setStatus('Проблема синхронизации','#a94b4b');
+ }
+}
+
+document.getElementById('copy').addEventListener('click',async()=>{
+ try{
   await navigator.clipboard.writeText(editor.value);
-  setStatus('Текст скопирован!');
- } catch {
+  setStatus('Текст скопирован','#56896b');
+ }catch(error){
   editor.select();
-  document.execCommand('copy');
-  setStatus('Текст скопирован!');
+  const success=document.execCommand('copy');
+  setStatus(success?'Текст скопирован':'Не удалось скопировать',
+   success?'#56896b':'#a94b4b');
  }
 });
 
-document.getElementById('delete').addEventListener('click', () => {
- if (!editor.value) return;
- if (confirm('Удалить весь текст?')) {
-  editor.value = '';
-  updateCount();
-  clearTimeout(saveTimer);
-  saveNote();
- }
+document.getElementById('delete').addEventListener('click',()=>{
+ editor.value='';
+ updateCount();
+ clearTimeout(saveTimer);
+ setStatus('Сохраняем удаление...','#b68a4d');
+ save();
 });
 
-loadNote();
-setInterval(syncNote, 3000);
+load();
+setInterval(sync,3000);
 </script>
 </body>
 </html>
